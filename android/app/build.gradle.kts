@@ -32,6 +32,12 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    packaging {
+        resources {
+            pickFirsts += "META-INF/com/android/build/gradle/app-metadata.properties"
+        }
+    }
 }
 
 kotlin {
