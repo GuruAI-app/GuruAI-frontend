@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../main.dart';
-
 class MainBottomNav extends StatelessWidget {
   const MainBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.height = 76,
   });
-
-  static const double height = 80;
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.extension<GuruAiColors>()!;
     final items = const [
       _BottomNavItem(
         label: 'Beranda',
@@ -28,7 +25,7 @@ class MainBottomNav extends StatelessWidget {
       ),
       _BottomNavItem(
         label: 'Kurikulum',
-        iconPath: 'assets/images/ic_curriculum_active_bg.svg',
+        iconPath: 'assets/images/ic_curriculum.svg',
         width: 54,
         height: 30,
       ),
@@ -61,16 +58,7 @@ class MainBottomNav extends StatelessWidget {
                 child: _BottomNavButton(
                   item: items[index],
                   isActive: currentIndex == index,
-                  textColor: colors.bottomNavText,
-                  activeBackground: colors.navActiveBg,
-                  onTap: () {
-                    // TODO: Wire this to app navigation when routing is added.
-                    // Routing options for Flutter:
-                    // 1. Navigator 1.0 (e.g., Navigator.pushReplacement / pushNamed)
-                    // 2. GoRouter (e.g., context.go('/curriculum'))
-                    // 3. AutoRoute / Beamer / StatefulShellRoute for persistent tab navigation
-                    onTap(index);
-                  },
+                  onTap: () => onTap(index),
                 ),
               ),
           ],
@@ -84,20 +72,26 @@ class _BottomNavButton extends StatelessWidget {
   const _BottomNavButton({
     required this.item,
     required this.isActive,
-    required this.textColor,
-    required this.activeBackground,
     required this.onTap,
   });
 
   final _BottomNavItem item;
   final bool isActive;
-  final Color textColor;
-  final Color activeBackground;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+
+    final Widget icon = SvgPicture.asset(
+      item.iconPath,
+      width: item.width,
+      height: item.height,
+      colorFilter: ColorFilter.mode(
+        isActive ? Colors.white : _inactiveColor,
+        BlendMode.srcIn,
+      ),
+    );
 
     return Material(
       color: Colors.transparent,
@@ -107,7 +101,6 @@ class _BottomNavButton extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            color: isActive ? activeBackground : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -117,11 +110,17 @@ class _BottomNavButton extends StatelessWidget {
                 width: 54,
                 height: 30,
                 child: Center(
-                  child: SvgPicture.asset(
-                    item.iconPath,
-                    width: item.width,
-                    height: item.height,
-                  ),
+                  child: isActive
+                      ? Container(
+                          width: 54,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Center(child: icon),
+                        )
+                      : icon,
                 ),
               ),
               const SizedBox(height: 2),
@@ -129,8 +128,8 @@ class _BottomNavButton extends StatelessWidget {
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.labelSmall?.copyWith(
-                  color: textColor,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: isActive ? theme.colorScheme.primary : _inactiveColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -142,6 +141,8 @@ class _BottomNavButton extends StatelessWidget {
     );
   }
 }
+
+const _inactiveColor = Color(0xFF444652);
 
 class _BottomNavItem {
   const _BottomNavItem({

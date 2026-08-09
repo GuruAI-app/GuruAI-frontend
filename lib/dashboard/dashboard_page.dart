@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../widgets/app/main_app_bar.dart';
-import '../widgets/navigation/main_bottom_nav.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, this.onOpenCurriculum});
+
+  final VoidCallback? onOpenCurriculum;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  int _currentIndex = 0;
   String? _selectedChapter;
 
   static const _chapters = [
@@ -26,42 +26,32 @@ class _DashboardPageState extends State<DashboardPage> {
     final theme = Theme.of(context);
     final colors = theme.extension<GuruAiColors>()!;
 
-    return Scaffold(
-      appBar: const MainAppBar(title: 'GuruAI'),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildGreeting(theme),
-              const SizedBox(height: 28),
-              _buildCurrentChapter(theme, colors),
-              const SizedBox(height: 28),
-              _buildGenerateSection(theme),
-              const SizedBox(height: 28),
-              _buildChapterOptions(theme),
-              const SizedBox(height: 28),
-              _buildRecentConversations(theme),
-            ],
+    return SafeArea(
+      child: Column(
+        children: [
+          const MainAppBar(title: 'GuruAI'),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildGreeting(theme),
+                  const SizedBox(height: 28),
+                  _buildCurrentChapter(theme, colors),
+                  const SizedBox(height: 28),
+                  _buildGenerateSection(theme),
+                  const SizedBox(height: 28),
+                  _buildChapterOptions(theme),
+                  const SizedBox(height: 28),
+                  _buildRecentConversations(theme),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: MainBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) => _onNavTap(context, index),
+        ],
       ),
     );
-  }
-
-  void _onNavTap(BuildContext context, int index) {
-    if (index == _currentIndex) return;
-    switch (index) {
-      case 1:
-        Navigator.pushReplacementNamed(context, '/curriculum');
-        break;
-      // TODO: Add '/asisten-ai' route when Asisten AI page is created
-    }
   }
 
   // ---------------------------------------------------------------
@@ -559,9 +549,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(width: 8),
             TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/curriculum');
-              },
+              onPressed: widget.onOpenCurriculum,
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
@@ -620,9 +608,7 @@ class _DashboardPageState extends State<DashboardPage> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            Navigator.pushNamed(context, '/curriculum');
-          },
+          onTap: widget.onOpenCurriculum,
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: ShapeDecoration(

@@ -10,8 +10,12 @@ void main() {
         (WidgetTester tester) async {
       await tester.pumpWidget(const MainApp());
 
-      // Verify App Bar Title
-      expect(find.text('GuruAI'), findsOneWidget);
+      // App starts on the dashboard; navigate to the curriculum list.
+      await tester.tap(find.text('Kurikulum'));
+      await tester.pumpAndSettle();
+
+      // Verify App Bar Title (dashboard page stays mounted in the tab shell)
+      expect(find.text('GuruAI'), findsWidgets);
 
       // Verify Header Subtitle Text
       expect(
@@ -43,19 +47,28 @@ void main() {
       expect(find.text('Asisten AI'), findsOneWidget);
     });
 
-    testWidgets('bottom navigation tap changes active index',
+    testWidgets('bottom navigation switches between tabs',
         (WidgetTester tester) async {
       await tester.pumpWidget(const MainApp());
 
-      // Tap 'Beranda' item
-      await tester.tap(find.text('Beranda'));
-      await tester.pump();
-
-      // MainBottomNav should update active index state
       final bottomNavFinder = find.byType(MainBottomNav);
       expect(bottomNavFinder, findsOneWidget);
-      final MainBottomNav bottomNav = tester.widget(bottomNavFinder);
-      expect(bottomNav.currentIndex, 0);
+      MainBottomNav bottomNav() => tester.widget<MainBottomNav>(bottomNavFinder);
+
+      // Starts on the dashboard (Beranda active)
+      expect(bottomNav().currentIndex, 0);
+
+      // Switch to Kurikulum
+      await tester.tap(find.text('Kurikulum'));
+      await tester.pumpAndSettle();
+      expect(bottomNav().currentIndex, 1);
+      expect(find.text('7 Pertemuan'), findsOneWidget);
+
+      // Switch back to Beranda
+      await tester.tap(find.text('Beranda'));
+      await tester.pumpAndSettle();
+      expect(bottomNav().currentIndex, 0);
+      expect(find.text('Selamat Pagi 👋 '), findsOneWidget);
     });
 
     testWidgets('MainAppBar respects custom parameters',
