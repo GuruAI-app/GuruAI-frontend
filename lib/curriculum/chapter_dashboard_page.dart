@@ -494,6 +494,7 @@ class _ChapterDashboardPageState extends State<ChapterDashboardPage> {
               child: Text(
                 'Generate Modul Ajar',
                 style: theme.textTheme.labelLarge?.copyWith(
+                  color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
