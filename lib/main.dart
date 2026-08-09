@@ -18,6 +18,7 @@ const _bottomNavText = Color(0xFF444652);
 const _badgeBackground = Color.fromRGBO(206, 229, 255, 0.5);
 const _navActiveBg = Color.fromRGBO(204, 214, 254, 0.3);
 const _badgeAccentText = Color(0xFF00639A);
+const _chipBackground = Color.fromRGBO(206, 229, 255, 0.3);
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -65,6 +66,7 @@ class MainApp extends StatelessWidget {
             badgeBackground: _badgeBackground,
             navActiveBg: _navActiveBg,
             badgeAccentText: _badgeAccentText,
+            chipBackground: _chipBackground,
           ),
         ],
       ),
@@ -83,12 +85,14 @@ class GuruAiColors extends ThemeExtension<GuruAiColors> {
     required this.badgeBackground,
     required this.navActiveBg,
     required this.badgeAccentText,
+    required this.chipBackground,
   });
 
   final Color bottomNavText;
   final Color badgeBackground;
   final Color navActiveBg;
   final Color badgeAccentText;
+  final Color chipBackground;
 
   @override
   GuruAiColors copyWith({
@@ -96,12 +100,14 @@ class GuruAiColors extends ThemeExtension<GuruAiColors> {
     Color? badgeBackground,
     Color? navActiveBg,
     Color? badgeAccentText,
+    Color? chipBackground,
   }) {
     return GuruAiColors(
       bottomNavText: bottomNavText ?? this.bottomNavText,
       badgeBackground: badgeBackground ?? this.badgeBackground,
       navActiveBg: navActiveBg ?? this.navActiveBg,
       badgeAccentText: badgeAccentText ?? this.badgeAccentText,
+      chipBackground: chipBackground ?? this.chipBackground,
     );
   }
 
@@ -116,6 +122,7 @@ class GuruAiColors extends ThemeExtension<GuruAiColors> {
       badgeBackground: Color.lerp(badgeBackground, other.badgeBackground, t)!,
       navActiveBg: Color.lerp(navActiveBg, other.navActiveBg, t)!,
       badgeAccentText: Color.lerp(badgeAccentText, other.badgeAccentText, t)!,
+      chipBackground: Color.lerp(chipBackground, other.chipBackground, t)!,
     );
   }
 }

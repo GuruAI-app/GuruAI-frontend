@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../main.dart';
 import '../widgets/app/main_app_bar.dart';
 import '../widgets/navigation/main_bottom_nav.dart';
+import 'chapter_dashboard_page.dart';
 
 class CurriculumListPage extends StatefulWidget {
   const CurriculumListPage({super.key});
@@ -61,7 +62,11 @@ class _CurriculumListPageState extends State<CurriculumListPage> {
               _buildHeader(context),
               const SizedBox(height: 22),
               for (final chapter in _chapters) ...[
-                _buildChapterCard(context, chapter),
+                _buildChapterCard(
+                  context,
+                  chapter,
+                  _chapters.indexOf(chapter),
+                ),
                 const SizedBox(height: 14),
               ],
             ],
@@ -91,7 +96,11 @@ class _CurriculumListPageState extends State<CurriculumListPage> {
     );
   }
 
-  Widget _buildChapterCard(BuildContext context, _Chapter chapter) {
+  Widget _buildChapterCard(
+    BuildContext context,
+    _Chapter chapter,
+    int index,
+  ) {
     final theme = Theme.of(context);
 
     return Container(
@@ -111,7 +120,18 @@ class _CurriculumListPageState extends State<CurriculumListPage> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {},
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChapterDashboardPage(
+                  // TODO: Pass actual chapter data from API.
+                  chapterNumber: index + 1,
+                  chapterTitle: chapter.title,
+                ),
+              ),
+            );
+          },
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
             child: Row(

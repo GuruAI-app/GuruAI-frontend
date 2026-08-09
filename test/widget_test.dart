@@ -10,6 +10,10 @@ void main() {
         (WidgetTester tester) async {
       await tester.pumpWidget(const MainApp());
 
+      // App starts on the dashboard; navigate to the curriculum list.
+      await tester.tap(find.text('Kurikulum'));
+      await tester.pumpAndSettle();
+
       // Verify App Bar Title
       expect(find.text('GuruAI'), findsOneWidget);
 

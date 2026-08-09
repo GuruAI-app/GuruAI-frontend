@@ -8,6 +8,7 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.showBorder = true,
     this.backgroundColor,
+    this.titleTextStyle,
   });
 
   static const double height = 64;
@@ -17,6 +18,7 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
   final bool showBorder;
   final Color? backgroundColor;
+  final TextStyle? titleTextStyle;
 
   @override
   Size get preferredSize => const Size.fromHeight(height);
@@ -33,7 +35,7 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
       toolbarHeight: height,
       backgroundColor: backgroundColor ?? theme.appBarTheme.backgroundColor,
       foregroundColor: theme.appBarTheme.foregroundColor,
-      titleTextStyle: theme.appBarTheme.titleTextStyle,
+      titleTextStyle: titleTextStyle ?? theme.appBarTheme.titleTextStyle,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: showBorder
