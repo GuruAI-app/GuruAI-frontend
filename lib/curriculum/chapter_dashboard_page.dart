@@ -137,8 +137,8 @@ class _ChapterDashboardPageState extends State<ChapterDashboardPage> {
       appBar: MainAppBar(
         title: 'Bab ${widget.chapterNumber}',
         titleTextStyle: theme.textTheme.titleMedium?.copyWith(
-          color: theme.colorScheme.primary,
-          fontSize: 18,
+          color: theme.colorScheme.onSurface,
+          fontSize: 22,
           fontWeight: FontWeight.w600,
         ),
         leading: IconButton(
@@ -546,7 +546,7 @@ class _NavigationListTile extends StatelessWidget {
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface,
                     fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -619,7 +619,6 @@ class _NavListItem {
     required this.iconWidth,
     required this.iconHeight,
     required this.title,
-    this.subtitle,
     this.onTap,
   });
 
@@ -627,6 +626,5 @@ class _NavListItem {
   final double iconWidth;
   final double iconHeight;
   final String title;
-  final String? subtitle;
   final VoidCallback? onTap;
 }
