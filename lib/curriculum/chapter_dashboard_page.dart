@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../main.dart';
 import '../widgets/app/main_app_bar.dart';
-import '../widgets/navigation/main_bottom_nav.dart';
 
 /// Detail screen for a single [curriculum] chapter ("Bab"), landing page for
 /// teachers after tapping a chapter card in [CurriculumListPage].
@@ -22,8 +21,6 @@ class ChapterDashboardPage extends StatefulWidget {
 }
 
 class _ChapterDashboardPageState extends State<ChapterDashboardPage> {
-  int _currentIndex = 1;
-
   // TODO: Replace with API data.
   late final _ChapterDashboardData _data = _ChapterDashboardData(
     title: widget.chapterTitle,
@@ -183,16 +180,7 @@ class _ChapterDashboardPageState extends State<ChapterDashboardPage> {
           ),
         ),
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildStickyCta(context),
-          MainBottomNav(
-            currentIndex: _currentIndex,
-            onTap: (index) => setState(() => _currentIndex = index),
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildStickyCta(context),
     );
   }
 
@@ -465,8 +453,9 @@ class _ChapterDashboardPageState extends State<ChapterDashboardPage> {
     final theme = Theme.of(context);
     return Container(
       color: theme.scaffoldBackgroundColor,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             'Susun perangkat ajar secara otomatis berdasarkan Bab '

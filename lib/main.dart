@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'curriculum/curriculum_list_page.dart';
-import 'dashboard/dashboard_page.dart';
+import 'main_shell.dart';
 
 void main() {
   runApp(const MainApp());
@@ -70,11 +69,7 @@ class MainApp extends StatelessWidget {
           ),
         ],
       ),
-      initialRoute: '/dashboard',
-      routes: {
-        '/dashboard': (context) => const DashboardPage(),
-        '/curriculum': (context) => const CurriculumListPage(),
-      },
+      home: const MainShell(),
     );
   }
 }

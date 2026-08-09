@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../main.dart';
 import '../widgets/app/main_app_bar.dart';
-import '../widgets/navigation/main_bottom_nav.dart';
 import 'chapter_dashboard_page.dart';
 
 class CurriculumListPage extends StatefulWidget {
@@ -14,8 +13,6 @@ class CurriculumListPage extends StatefulWidget {
 }
 
 class _CurriculumListPageState extends State<CurriculumListPage> {
-  int _currentIndex = 1;
-
   // TODO: Replace with API data
   final List<_Chapter> _chapters = const [
     _Chapter(
@@ -51,33 +48,31 @@ class _CurriculumListPageState extends State<CurriculumListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const MainAppBar(title: 'GuruAI'),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 22),
-              for (final chapter in _chapters) ...[
-                _buildChapterCard(
-                  context,
-                  chapter,
-                  _chapters.indexOf(chapter),
-                ),
-                const SizedBox(height: 14),
-              ],
-            ],
+    return SafeArea(
+      child: Column(
+        children: [
+          const MainAppBar(title: 'GuruAI'),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(context),
+                  const SizedBox(height: 22),
+                  for (final chapter in _chapters) ...[
+                    _buildChapterCard(
+                      context,
+                      chapter,
+                      _chapters.indexOf(chapter),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: MainBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() => _currentIndex = index);
-        },
+        ],
       ),
     );
   }
