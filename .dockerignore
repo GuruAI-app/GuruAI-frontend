@@ -1,0 +1,28 @@
+# Build artifacts & toolchain — jangan masuk docker build context
+build/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+coverage/
+*.log
+
+# Platform yang tidak dipakai saat build web
+android/
+ios/
+linux/
+macos/
+windows/
+
+# IDE / docs
+.idea/
+.vscode/
+*.iml
+analysis_error*
+README.md
+
+# Git & CI
+.git/
+.github/
+Dockerfile
+docker-compose*.yml
