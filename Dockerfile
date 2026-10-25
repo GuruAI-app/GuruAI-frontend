@@ -11,6 +11,10 @@
 
 # ---------- Stage 1: build Flutter web ----------
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 6c51bf0bde2a2ee658c06f562b59966df7ee6e33
 FROM ghcr.io/cirruslabs/flutter:stable AS build
 WORKDIR /app
 
