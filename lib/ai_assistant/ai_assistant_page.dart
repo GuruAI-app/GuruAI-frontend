@@ -9,7 +9,7 @@ import '../utils/file_download/file_downloader.dart';
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
-const _kBaseUrl = 'http://faridpens.my.id';
+const _kBaseUrl = 'https://faridpens.my.id/portofolio/guruai/api';
 
 // ─── Data Models ───────────────────────────────────────────────────────────────
 
