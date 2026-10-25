@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'curriculum/curriculum_list_page.dart';
 import 'dashboard/dashboard_page.dart';
+import 'ai_assistant/ai_assistant_page.dart';
 import 'widgets/navigation/main_bottom_nav.dart';
 
 class MainShell extends StatefulWidget {
@@ -12,7 +13,6 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  static const _disabledTabIndex = 2;
 
   final PageController _pageController = PageController();
   int _currentIndex = 0;
@@ -24,7 +24,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _animateTo(int index) {
-    if (index == _disabledTabIndex || index == _currentIndex) return;
+    if (index == _currentIndex) return;
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 350),
@@ -41,6 +41,7 @@ class _MainShellState extends State<MainShell> {
         children: [
           DashboardPage(onOpenCurriculum: () => _animateTo(1)),
           const CurriculumListPage(),
+          const AiAssistantPage(),
         ],
       ),
       bottomNavigationBar: MainBottomNav(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/beranda_screen.dart';
 import '../screens/kurikulum_screen.dart';
-import '../screens/ai_assistant_screen.dart';
+import '../ai_assistant/ai_assistant_page.dart';
 
 class BottomNavbar extends StatelessWidget {
   final int selectedIndex;
@@ -20,7 +20,7 @@ class BottomNavbar extends StatelessWidget {
     } else if (index == 1) {
       page = const KurikulumScreen();
     } else {
-      page = const AiAssistantScreen();
+      page = const AiAssistantPage();
     }
 
     Navigator.pushReplacement(

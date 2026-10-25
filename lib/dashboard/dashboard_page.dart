@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../widgets/app/main_app_bar.dart';
+import '../services/progress_service.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, this.onOpenCurriculum});
@@ -13,13 +14,35 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  String? _selectedChapter;
+  String? _selectedChapterId;
+  DashboardData? _dashboardData;
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  static const _chapters = [
-    ('Bab 1', 'Berpikir Komputasional', 'assets/images/ic_home.svg'),
-    ('Bab 3', 'Logika Pemrograman', 'assets/images/ic_meeting.svg'),
-    ('Bab 2', 'Literasi Digital', 'assets/images/ic_meeting.svg'),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboardData();
+  }
+
+  Future<void> _loadDashboardData() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final data = await ProgressService.fetchDashboard();
+      setState(() {
+        _dashboardData = data;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,23 +54,39 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           const MainAppBar(title: 'GuruAI'),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildGreeting(theme),
-                  const SizedBox(height: 28),
-                  _buildCurrentChapter(theme, colors),
-                  const SizedBox(height: 28),
-                  _buildGenerateSection(theme),
-                  const SizedBox(height: 28),
-                  _buildChapterOptions(theme),
-                  const SizedBox(height: 28),
-                  _buildRecentConversations(theme),
-                ],
-              ),
-            ),
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(_errorMessage!),
+                            const SizedBox(height: 16),
+                            ElevatedButton(
+                              onPressed: _loadDashboardData,
+                              child: const Text('Coba Lagi'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildGreeting(theme),
+                            const SizedBox(height: 28),
+                            _buildCurrentChapter(theme, colors),
+                            const SizedBox(height: 28),
+                            _buildGenerateSection(theme),
+                            const SizedBox(height: 28),
+                            _buildChapterOptions(theme),
+                            const SizedBox(height: 28),
+                            _buildRecentConversations(theme),
+                          ],
+                        ),
+                      ),
           ),
         ],
       ),
@@ -141,7 +180,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         ),
                       ),
                       child: Text(
-                        'Bab 2',
+                        'Bab ${_dashboardData?.progress.lastChapter?.orderNumber ?? 1}',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: const Color(0xFF0E3388),
                           fontSize: 12,
@@ -153,7 +192,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(height: 11),
                     // Title
                     Text(
-                      'Literasi Digital',
+                      _dashboardData?.progress.lastChapter?.title ?? 'Belum ada bab dipelajari',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -166,7 +205,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(height: 4),
                     // Subtitle
                     Text(
-                      'Mengembangkan Ide dan Cerita',
+                      _dashboardData?.progress.lastSection?.title ?? '-',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -328,6 +367,10 @@ class _DashboardPageState extends State<DashboardPage> {
   // ---------------------------------------------------------------
 
   Widget _buildProgress(ThemeData theme) {
+    final progress = _dashboardData?.progress.progressPercentage ?? 0;
+    final progressText = '$progress% Progres';
+    final chapterText = _dashboardData?.progress.lastChapter?.title ?? 'Mulai Belajar';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -336,7 +379,7 @@ class _DashboardPageState extends State<DashboardPage> {
           children: [
             Expanded(
               child: Text(
-                '65% Progres',
+                progressText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
@@ -352,7 +395,7 @@ class _DashboardPageState extends State<DashboardPage> {
               child: Opacity(
                 opacity: 0.70,
                 child: Text(
-                  'Storyboarding',
+                  chapterText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
@@ -380,7 +423,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           child: FractionallySizedBox(
             alignment: Alignment.centerLeft,
-            widthFactor: 0.65,
+            widthFactor: progress / 100.0,
             child: Container(
               decoration: ShapeDecoration(
                 color: const Color(0xFF0E3388),
@@ -433,13 +476,13 @@ class _DashboardPageState extends State<DashboardPage> {
               shadowColor: const Color(0x0C000000),
             ),
             onPressed: () {
-              if (_selectedChapter == null) {
+              if (_selectedChapterId == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Pilih bab terlebih dahulu.')),
                 );
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Membuat modul ajar untuk $_selectedChapter...')),
+                  const SnackBar(content: Text('Membuat modul ajar...')),
                 );
               }
             },
@@ -470,8 +513,10 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Widget _buildDropdown(ThemeData theme) {
+    final chapters = _dashboardData?.quickAccess ?? [];
+
     return DropdownButtonFormField<String>(
-      value: _selectedChapter,
+      value: _selectedChapterId,
       isExpanded: true,
       icon: Icon(
         Icons.keyboard_arrow_down,
@@ -511,14 +556,14 @@ class _DashboardPageState extends State<DashboardPage> {
       dropdownColor: Colors.white,
       menuMaxHeight: 300,
       borderRadius: BorderRadius.circular(12),
-      items: _chapters.map((c) {
+      items: chapters.map((c) {
         return DropdownMenuItem<String>(
-          value: c.$1,
-          child: Text(c.$1, style: theme.textTheme.bodyLarge),
+          value: c.id.toString(),
+          child: Text('Bab ${c.orderNumber} - ${c.title}', style: theme.textTheme.bodyLarge),
         );
       }).toList(),
       onChanged: (value) {
-        setState(() => _selectedChapter = value);
+        setState(() => _selectedChapterId = value);
       },
     );
   }
@@ -577,15 +622,16 @@ class _DashboardPageState extends State<DashboardPage> {
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             child: Row(
-              children: _chapters.map((c) {
+              children: (_dashboardData?.quickAccess ?? []).map((c) {
                 return Padding(
                   padding: EdgeInsets.only(
-                    right: c == _chapters.last ? 0 : 16,
+                    right: c == _dashboardData!.quickAccess.last ? 0 : 16,
                   ),
                   child: _buildChapterCard(
                     theme,
-                    badge: c.$1,
-                    title: c.$2,
+                    chapterId: c.id,
+                    badge: 'Bab ${c.orderNumber}',
+                    title: c.title,
                   ),
                 );
               }).toList(),
@@ -598,6 +644,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildChapterCard(
     ThemeData theme, {
+    required int chapterId,
     required String badge,
     required String title,
   }) {
@@ -608,7 +655,17 @@ class _DashboardPageState extends State<DashboardPage> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: widget.onOpenCurriculum,
+          onTap: () {
+            // Lapor progress ke server
+            ProgressService.reportProgress(lastChapterId: chapterId).then((_) {
+              // Refresh dashboard data setelah progress diupdate
+              _loadDashboardData();
+            });
+            
+            if (widget.onOpenCurriculum != null) {
+              widget.onOpenCurriculum!();
+            }
+          },
           child: Container(
             clipBehavior: Clip.antiAlias,
             decoration: ShapeDecoration(
