@@ -33,7 +33,8 @@ class DashboardProgress {
       lastAccessedAt: recent['lastAccessedAt'] != null
           ? DateTime.tryParse(recent['lastAccessedAt'])
           : null,
-      visitedSectionIds: (recent['visitedSectionIds'] as List<dynamic>?)
+      visitedSectionIds:
+          (recent['visitedSectionIds'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
           [],
@@ -118,21 +119,16 @@ class DashboardData {
   final List<QuickAccessChapter> quickAccess;
   final DashboardProgress progress;
 
-  const DashboardData({
-    required this.quickAccess,
-    required this.progress,
-  });
+  const DashboardData({required this.quickAccess, required this.progress});
 }
 
 class ProgressService {
-  static const _baseUrl = 'http://faridpens.my.id';
+  static const _baseUrl = 'https://faridpens.my.id/portofolio/guruai/api';
 
   // Mengambil data dashboard (progress + daftar bab) dari API
   static Future<DashboardData> fetchDashboard() async {
-    final uri = Uri.parse(
-        '$_baseUrl/widget/dashboard?deviceId=$kDeviceId');
-    final response =
-        await http.get(uri).timeout(const Duration(seconds: 15));
+    final uri = Uri.parse('$_baseUrl/widget/dashboard?deviceId=$kDeviceId');
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       final data =

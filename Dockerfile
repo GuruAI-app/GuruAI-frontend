@@ -10,22 +10,23 @@
 # ============================================================
 
 # ---------- Stage 1: build Flutter web ----------
+
 FROM ghcr.io/cirruslabs/flutter:stable AS build
 WORKDIR /app
 
 ARG API_BASE_URL=http://localhost:5043
+ARG WEB_BASE_HREF=/
 
-# Cache dependency dulu
 COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 
 COPY . .
-RUN flutter pub get && flutter build web --release --dart-define=API_BASE_URL=${API_BASE_URL}
+RUN flutter pub get && flutter build web --release \
+    --base-href="${WEB_BASE_HREF}" \
+    --dart-define=API_BASE_URL="${API_BASE_URL}"
 
-# ---------- Stage 2: serve dengan nginx ----------
 FROM nginx:1.27-alpine AS runtime
 
-# Hapus welcome page bawaan
 RUN rm -rf /usr/share/nginx/html/*
 
 COPY --from=build /app/build/web /usr/share/nginx/html

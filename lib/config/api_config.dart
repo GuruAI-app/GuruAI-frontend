@@ -17,7 +17,7 @@ class ApiConfig {
   /// Defaults to the staging/production server.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://faridpens.my.id',
+    defaultValue: 'https://faridpens.my.id/portofolio/guruai/api',
   );
 
   /// Per-request timeout. The HTTP client also enforces a 10 s connection
