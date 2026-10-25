@@ -11,6 +11,7 @@
 
 # ---------- Stage 1: build Flutter web ----------
 
+
 FROM ghcr.io/cirruslabs/flutter:stable AS build
 WORKDIR /app
 
