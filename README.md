@@ -152,7 +152,7 @@ Variabel yang tersedia:
 
 ```bash
 # build untuk produksi
-API_BASE_URL=http://faridpens.my.id WEB_PORT=80 docker compose up -d --build
+API_BASE_URL=[http://faridpens.my.id](https://faridpens.my.id/portofolio/guruai/api) WEB_PORT=80 docker compose up -d --build
 ```
 
 ### Stack lengkap untuk uji lokal (frontend + backend + PostgreSQL)
