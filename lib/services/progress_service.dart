@@ -125,7 +125,7 @@ class DashboardData {
 }
 
 class ProgressService {
-  static const _baseUrl = 'http://faridpens.my.id';
+  static const _baseUrl = 'https://faridpens.my.id/portofolio/guruai/api';
 
   // Mengambil data dashboard (progress + daftar bab) dari API
   static Future<DashboardData> fetchDashboard() async {
