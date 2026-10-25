@@ -61,7 +61,8 @@ jobs:
           file: ./Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
           build-args: |
-            API_BASE_URL=${{ steps.api.outputs.url }}
+              API_BASE_URL=${{ steps.api.outputs.url }}
+              WEB_BASE_HREF=/portofolio/guruai/
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
