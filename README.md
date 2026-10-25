@@ -128,3 +128,52 @@ guruai_frontend/
 ├── pubspec.yaml             # Project dependencies & asset declarations
 └── README.md
 ```
+
+---
+
+## 🐳 Docker
+
+Dockerfile di repo ini memakai multi-stage build:
+`ghcr.io/cirruslabs/flutter:stable` → `flutter build web --release` → `nginx:1.27-alpine`.
+
+### Jalankan frontend saja
+
+```bash
+docker compose up -d --build
+# buka http://localhost:8087
+```
+
+Variabel yang tersedia:
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `API_BASE_URL` | `http://localhost:5043` | URL API — **di-compile ke bundle** saat build |
+| `WEB_PORT` | `8087` | Port host yang dipublish |
+
+```bash
+# build untuk produksi
+API_BASE_URL=http://faridpens.my.id WEB_PORT=80 docker compose up -d --build
+```
+
+### Stack lengkap untuk uji lokal (frontend + backend + PostgreSQL)
+
+```bash
+# pakai image hasil build lokal
+BACKEND_IMAGE=guruai-backend:local docker compose --profile api up -d
+
+# atau pakai image GHCR (butuh image public / docker login ghcr.io)
+docker compose --profile api up -d
+
+# import data seed (sekali saja)
+curl -X POST http://localhost:5043/import/seed
+```
+
+Variabel tambahan untuk profil `api`: `API_PORT` (default `5043`), `BACKEND_IMAGE`,
+`POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB`, `GEMINI_API_KEY`,
+`OPENAI_API_KEY`, `OPENAI_ENDPOINT`, `AI_PROVIDER`, `AI_EMBEDDING_PROVIDER`.
+
+### CI
+
+Setiap push ke `main` menjalankan `.github/workflows/docker.yml` → build image lalu
+push ke `ghcr.io/guruai-app/guruai-frontend` (tag `latest`, `main`, `sha-<commit>`).
+Nilai `API_BASE_URL` diambil dari repository variable **`API_BASE_URL`**.

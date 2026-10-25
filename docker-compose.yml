@@ -1,0 +1,70 @@
+# ============================================================
+# GuruAI Frontend — Docker Compose
+#
+# Jalankan frontend saja (default):
+#   docker compose up -d --build
+#   → buka http://localhost:8087
+#
+# Buka API_BASE_URL saat build (di-compile ke dalam bundle Flutter):
+#   API_BASE_URL=http://faridpens.my.id docker compose up -d --build
+#
+# Stack lengkap untuk uji lokal (frontend + backend + postgres):
+#   BACKEND_IMAGE=guruai-backend:local docker compose --profile api up -d
+#   (default BACKEND_IMAGE = ghcr.io/guruai-app/guruai-backend:latest)
+# ============================================================
+
+name: guruai-frontend
+
+services:
+  # ---------- Frontend (Flutter web di belakang nginx) ----------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        API_BASE_URL: ${API_BASE_URL:-http://localhost:5043}
+    image: guruai-frontend:local
+    container_name: guruai_frontend_web
+    ports:
+      - "${WEB_PORT:-8087}:80"
+    restart: unless-stopped
+
+  # ---------- Opsional: database (profil "api") ----------
+  db:
+    profiles: ["api"]
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-GuruAIDb}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-GuruAIDb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------- Opsional: backend API (profil "api") ----------
+  backend:
+    profiles: ["api"]
+    image: ${BACKEND_IMAGE:-ghcr.io/guruai-app/guruai-backend:latest}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:-GuruAIDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-mysecretpassword}"
+      AI__Provider: ${AI_PROVIDER:-OpenAI}
+      AI__EmbeddingProvider: ${AI_EMBEDDING_PROVIDER:-Gemini}
+      AI__Gemini__ApiKey: ${GEMINI_API_KEY:-YOUR_GEMINI_API_KEY_HERE}
+      AI__OpenAI__ApiKey: ${OPENAI_API_KEY:-}
+      AI__OpenAI__Endpoint: ${OPENAI_ENDPOINT:-https://openrouter.ai/api/v1}
+    ports:
+      - "${API_PORT:-5043}:5000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
